@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Collections.ObjectModel;
 using Newtonsoft.Json;
 using Test_Taste_Console_Application.Constants;
@@ -32,7 +34,7 @@ namespace Test_Taste_Console_Application.Domain.Services
 
             if (results == null) return new Collection<Moon>();
 
-            foreach(MoonDto moonDto in results.Bodies)
+            foreach (MoonDto moonDto in results.Bodies.Where(IsMoon))
             {
                 allMoons.Add(new Moon(moonDto));
             }
@@ -40,5 +42,10 @@ namespace Test_Taste_Console_Application.Domain.Services
             _cachedMoons = allMoons;
             return allMoons;
         }
+
+        private static bool IsMoon(MoonDto moonDto) =>
+            moonDto != null &&
+            (string.IsNullOrEmpty(moonDto.BodyType) ||
+             string.Equals(moonDto.BodyType, UriPath.MoonBodyType, StringComparison.OrdinalIgnoreCase));
     }
 }
