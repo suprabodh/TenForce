@@ -22,5 +22,7 @@ namespace Test_Taste_Console_Application.Domain.DataTransferObjects
 
         [JsonProperty("mass.massValue")] public float MassValue { get; set; }
         [JsonProperty("mass.massExponent")] public float MassExponent { get; set; }
+
+        [JsonProperty("avgTemp")] public float AvgTemp { get; set; }
     }
 }

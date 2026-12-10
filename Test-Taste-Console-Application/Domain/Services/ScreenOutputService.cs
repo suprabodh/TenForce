@@ -108,36 +108,39 @@ namespace Test_Taste_Console_Application.Domain.Services
             ConsoleWriter.CreateEmptyLines(2);
         }
 
-        public void OutputAllPlanetsAndTheirAverageMoonGravityToConsole()
+        public void OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole()
         {
-            var planets = _planetService.GetAllPlanets().ToArray();
+            var planets = _planetService.GetAllPlanets().Where(planet => planet.HasMoons()).ToArray();
             if (!planets.Any())
             {
-                Console.WriteLine(OutputString.NoMoonsFound);
+                Console.WriteLine(OutputString.NoPlanetsWithMoonsFound);
                 return;
             }
 
-            var columnSizes = new[] { 20, 30 };
+            var columnSizes = new[] { 20, 30, 30, 30 };
             var columnLabels = new[]
             {
-                OutputString.PlanetId, OutputString.PlanetMoonAverageGravity
+                OutputString.PlanetId, OutputString.PlanetMoonAverageTemperatureKelvin,
+                OutputString.PlanetMoonAverageTemperatureCelsius, OutputString.MoonsWithKnownTemperature
             };
 
             ConsoleWriter.CreateHeader(columnLabels, columnSizes);
 
-            foreach(Planet planet in planets)
+            foreach (Planet planet in planets)
             {
-                if(planet.HasMoons())
-                {
-                    ConsoleWriter.CreateText(new string[] { $"{planet.Id}", $"{planet.AverageMoonGravity}" }, columnSizes);
-                }
-                else
-                {
-                    ConsoleWriter.CreateText(new string[] { $"{planet.Id}", $"-" }, columnSizes);
-                }
+                ConsoleWriter.CreateText(
+                    new[]
+                    {
+                        CultureInfoUtility.TextInfo.ToTitleCase(planet.Id),
+                        TemperatureConverter.FormatKelvin(planet.AverageMoonTemperature),
+                        TemperatureConverter.FormatCelsius(planet.AverageMoonTemperature),
+                        $"{planet.TotalMoonsWithKnownTemperature} of {planet.Moons.Count}"
+                    },
+                    columnSizes);
             }
 
             ConsoleWriter.CreateLine(columnSizes);
+            Console.WriteLine(OutputString.UnknownTemperatureNote);
             ConsoleWriter.CreateEmptyLines(2);
         }
     }
