@@ -16,10 +16,8 @@ namespace Test_Taste_Console_Application
         static void Main(string[] args)
         {
             var serviceCollection = new ServiceCollection();
-            //The ConfigureServices function configures the services.
             ConfigureServices(serviceCollection);
             
-            //The RunServiceOperations function executes the code that can create the outputs.
             RunServiceOperations(serviceCollection);
         }
 
@@ -27,7 +25,6 @@ namespace Test_Taste_Console_Application
         {
             var serviceProvider = serviceCollection.BuildServiceProvider();
 
-            //The service provider gets the services.
             var screenOutputService = serviceProvider.GetService<IOutputService>();
 
             try
@@ -38,10 +35,9 @@ namespace Test_Taste_Console_Application
             }
             catch (Exception exception)
             {
-                //The users and developers can see the thrown exceptions.
                 Logger.Instance.Error($"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}");
                 Console.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
-                System.Diagnostics.Debug.WriteLine($""{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}"");
+                System.Diagnostics.Debug.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
             }
 
             serviceProvider.Dispose();
@@ -49,7 +45,6 @@ namespace Test_Taste_Console_Application
 
         private static void ConfigureServices(IServiceCollection serviceCollection)
         {
-            //The function configures all the services.
             XmlConfigurator.Configure(LogManager.GetRepository(Assembly.GetEntryAssembly()),
                 new FileInfo(ConfigurationFileName.Logger));
             serviceCollection.AddHttpClient<HttpClientService>();
