@@ -8,12 +8,8 @@ using Newtonsoft.Json.Serialization;
 
 namespace Test_Taste_Console_Application.Domain.DataTransferObjects.JsonObjects
 {
-    ///<summary>
-    /// The converter is needed for the nested DTO's properties. Without the converter deserialization will fail. 
-    ///</summary>
     public class JsonPathConverter : JsonConverter
     {
-        /// <inheritdoc />
         public override object ReadJson(
             JsonReader reader,
             Type objectType,
@@ -40,7 +36,7 @@ namespace Test_Taste_Console_Application.Domain.DataTransferObjects.JsonObjects
                 if (!Regex.IsMatch(jsonPath, @"^[a-zA-Z0-9_.-]+$"))
                 {
                     throw new InvalidOperationException(
-                        $"JProperties of JsonPathConverter can have only letters, numbers, underscores, hiffens and dots but name was ${jsonPath}."); // Array operations not permitted
+                        $"JProperties of JsonPathConverter can have only letters, numbers, underscores, hiffens and dots but name was ${jsonPath}.");
                 }
 
                 var token = jo.SelectToken(jsonPath);
@@ -54,14 +50,11 @@ namespace Test_Taste_Console_Application.Domain.DataTransferObjects.JsonObjects
             return targetObj;
         }
 
-        /// <inheritdoc />
         public override bool CanConvert(Type objectType)
         {
-            // CanConvert is not called when [JsonConverter] attribute is used
             return objectType.GetCustomAttributes(true).OfType<JsonPathConverter>().Any();
         }
 
-        /// <inheritdoc />
         public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
         {
             var properties = value.GetType().GetRuntimeProperties().Where(p => p.CanRead && p.CanWrite);

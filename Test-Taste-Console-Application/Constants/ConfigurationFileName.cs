@@ -3,5 +3,6 @@
     public class ConfigurationFileName
     {
         public const string Logger = "log4net.config";
+        public const string LocalSettings = "appsettings.Local.json";
     }
 }

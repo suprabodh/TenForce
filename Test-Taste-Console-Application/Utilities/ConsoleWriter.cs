@@ -9,10 +9,6 @@ namespace Test_Taste_Console_Application.Utilities
     {
         public static void CreateLine(int[] columnSizes)
         {
-            /*
-             This is an example of what the function can create:
-             --------------------+--------------------+--------------------
-            */
             var stringBuilder = new StringBuilder();
 
             for (var i = 0; i < columnSizes.Length; i++)
@@ -30,10 +26,6 @@ namespace Test_Taste_Console_Application.Utilities
 
         public static void CreateText(string[] columnLabels, int[] columnSizes)
         {
-            /*
-             This is an example of what the function can create:
-             Moon's Number       |Moon's Id           |Moon's Average Temperature
-            */
             if (!columnLabels.Length.Equals(columnSizes.Length))
             {
                 return;
@@ -57,12 +49,6 @@ namespace Test_Taste_Console_Application.Utilities
 
         public static void CreateHeader(string[] columnLabels, int[] columnSizes)
         {
-            /*
-             This is an example of what the function can create:
-             --------------------+--------------------+------------------------------
-             Moon's Number       |Moon's Id           |Moon's Average Temperature
-             --------------------+--------------------+------------------------------
-            */
             CreateLine(columnSizes);
             CreateText(columnLabels, columnSizes);
             CreateLine(columnSizes);
@@ -70,7 +56,6 @@ namespace Test_Taste_Console_Application.Utilities
 
         public static void CreateEmptyLines(int totalEmptyLines)
         {
-            //The function can create empty spaces.
             for (var i = 0; i < totalEmptyLines; i++)
             {
                 Console.WriteLine();

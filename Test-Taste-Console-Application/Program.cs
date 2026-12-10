@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using log4net;
 using log4net.Config;
@@ -16,10 +17,14 @@ namespace Test_Taste_Console_Application
         static void Main(string[] args)
         {
             var serviceCollection = new ServiceCollection();
-            //The ConfigureServices function configures the services.
             ConfigureServices(serviceCollection);
+
+            if (!HasApiKey(serviceCollection))
+            {
+                Environment.ExitCode = 1;
+                return;
+            }
             
-            //The RunServiceOperations function executes the code that can create the outputs.
             RunServiceOperations(serviceCollection);
         }
 
@@ -27,34 +32,76 @@ namespace Test_Taste_Console_Application
         {
             var serviceProvider = serviceCollection.BuildServiceProvider();
 
-            //The service provider gets the services.
             var screenOutputService = serviceProvider.GetService<IOutputService>();
+            var fileOutputService = serviceProvider.GetService<IFileOutputService>();
+            var planetService = serviceProvider.GetService<IPlanetService>();
 
             try
             {
-                screenOutputService.OutputAllPlanetsAndTheirAverageMoonGravityToConsole();
+                Console.WriteLine(OutputString.LoadingData);
+                var planets = planetService.GetAllPlanets().ToArray();
+                Console.WriteLine($"{OutputString.DataLoaded}{planets.Length} planets, {planets.Sum(planet => planet.Moons.Count)} moons.");
+                ConsoleWriter.CreateEmptyLines(1);
+
+                Console.WriteLine(OutputString.WritingDataToConsole);
+                screenOutputService.OutputAllPlanetsAndTheirAverageMoonTemperatureToConsole();
                 screenOutputService.OutputAllMoonsAndTheirMassToConsole();
                 screenOutputService.OutputAllPlanetsAndTheirMoonsToConsole();
             }
             catch (Exception exception)
             {
-                //The users and developers can see the thrown exceptions.
+                Environment.ExitCode = 1;
                 Logger.Instance.Error($"{LoggerMessage.ScreenOutputOperationFailed}{exception.Message}");
                 Console.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
-                System.Diagnostics.Debug.WriteLine($""{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}"");
+                System.Diagnostics.Debug.WriteLine($"{ExceptionMessage.ScreenOutputOperationFailed}{exception.Message}");
+                serviceProvider.Dispose();
+                return;
+            }
+
+            try
+            {
+                Console.WriteLine(OutputString.WritingDataToFiles);
+                fileOutputService.OutputAllPlanetsAndTheirAverageMoonTemperatureToFile();
+                fileOutputService.OutputAllMoonsAndTheirMassToFile();
+                fileOutputService.OutputAllPlanetsAndTheirMoonsToFile();
+                Console.WriteLine(OutputString.Finished);
+            }
+            catch (Exception exception)
+            {
+                Environment.ExitCode = 1;
+                Logger.Instance.Error($"{LoggerMessage.FileOutputOperationFailed}{exception.Message}");
+                Console.WriteLine($"{ExceptionMessage.FileOutputOperationFailed}{exception.Message}");
+                System.Diagnostics.Debug.WriteLine($"{ExceptionMessage.FileOutputOperationFailed}{exception.Message}");
             }
 
             serviceProvider.Dispose();
         }
 
+        private static bool HasApiKey(IServiceCollection serviceCollection)
+        {
+            using var serviceProvider = serviceCollection.BuildServiceProvider();
+            try
+            {
+                serviceProvider.GetRequiredService<ApiKeyProvider>().GetApiKey();
+                return true;
+            }
+            catch (InvalidOperationException exception)
+            {
+                Logger.Instance.Error(exception.Message);
+                Console.WriteLine(exception.Message);
+                return false;
+            }
+        }
+
         private static void ConfigureServices(IServiceCollection serviceCollection)
         {
-            //The function configures all the services.
             XmlConfigurator.Configure(LogManager.GetRepository(Assembly.GetEntryAssembly()),
                 new FileInfo(ConfigurationFileName.Logger));
+            serviceCollection.AddSingleton<ApiKeyProvider>();
             serviceCollection.AddHttpClient<HttpClientService>();
             serviceCollection.AddSingleton<IPlanetService, PlanetService>();
             serviceCollection.AddSingleton<IOutputService, ScreenOutputService>();
+            serviceCollection.AddSingleton<IFileOutputService, FileOutputService>();
             serviceCollection.AddSingleton<IMoonService, MoonService>();
         }
     }
