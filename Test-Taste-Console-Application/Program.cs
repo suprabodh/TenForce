@@ -17,6 +17,12 @@ namespace Test_Taste_Console_Application
         {
             var serviceCollection = new ServiceCollection();
             ConfigureServices(serviceCollection);
+
+            if (!HasApiKey(serviceCollection))
+            {
+                Environment.ExitCode = 1;
+                return;
+            }
             
             RunServiceOperations(serviceCollection);
         }
@@ -43,10 +49,27 @@ namespace Test_Taste_Console_Application
             serviceProvider.Dispose();
         }
 
+        private static bool HasApiKey(IServiceCollection serviceCollection)
+        {
+            using var serviceProvider = serviceCollection.BuildServiceProvider();
+            try
+            {
+                serviceProvider.GetRequiredService<ApiKeyProvider>().GetApiKey();
+                return true;
+            }
+            catch (InvalidOperationException exception)
+            {
+                Logger.Instance.Error(exception.Message);
+                Console.WriteLine(exception.Message);
+                return false;
+            }
+        }
+
         private static void ConfigureServices(IServiceCollection serviceCollection)
         {
             XmlConfigurator.Configure(LogManager.GetRepository(Assembly.GetEntryAssembly()),
                 new FileInfo(ConfigurationFileName.Logger));
+            serviceCollection.AddSingleton<ApiKeyProvider>();
             serviceCollection.AddHttpClient<HttpClientService>();
             serviceCollection.AddSingleton<IPlanetService, PlanetService>();
             serviceCollection.AddSingleton<IOutputService, ScreenOutputService>();

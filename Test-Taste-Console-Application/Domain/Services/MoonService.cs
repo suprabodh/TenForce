@@ -21,17 +21,7 @@ namespace Test_Taste_Console_Application.Domain.Services
 
         public IEnumerable<Moon> GetAllMoons()
         {
-            var response = _httpClientService.Client
-                .GetAsync(UriPath.GetAllMoonsWithMassQueryParameters)
-                .Result;
-
-            if (!response.IsSuccessStatusCode)
-            {
-                Logger.Instance.Warn($"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
-                return new Collection<Moon>();
-            }
-
-            var content = response.Content.ReadAsStringAsync().Result;
+            var content = _httpClientService.GetContent(UriPath.GetAllMoonsWithMassQueryParameters);
 
             var allMoons = new Collection<Moon>();
             var results = JsonConvert.DeserializeObject<JsonResult<MoonDto>>(content);
