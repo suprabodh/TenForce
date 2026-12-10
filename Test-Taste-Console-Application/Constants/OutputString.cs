@@ -20,6 +20,11 @@
         public const string NoMoonsFound = "No moons found.";
         public const string NoPlanetsFound = "No planets found.";
         public const string FileCreated = "The file is created in: ";
+        public const string LoadingData = "Loading data from the Solar System OpenData API...";
+        public const string DataLoaded = "Data loaded: ";
+        public const string WritingDataToConsole = "Writing data to the console...";
+        public const string WritingDataToFiles = "Writing data to files...";
+        public const string Finished = "Finished.";
         public const string FolderCreated = "The folder is created in: ";
     }
 }
