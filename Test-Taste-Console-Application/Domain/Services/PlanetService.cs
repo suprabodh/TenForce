@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Globalization;
 using System.Text;
 using Newtonsoft.Json;
@@ -15,14 +17,20 @@ namespace Test_Taste_Console_Application.Domain.Services
     public class PlanetService : IPlanetService
     {
         private readonly HttpClientService _httpClientService;
+        private readonly IMoonService _moonService;
 
-        public PlanetService(HttpClientService httpClientService)
+        private Collection<Planet> _cachedPlanets;
+
+        public PlanetService(HttpClientService httpClientService, IMoonService moonService)
         {
             _httpClientService = httpClientService;
+            _moonService = moonService;
         }
 
         public IEnumerable<Planet> GetAllPlanets()
         {
+            if (_cachedPlanets != null) return _cachedPlanets;
+
             var allPlanetsWithTheirMoons = new Collection<Planet>();
 
             var content = _httpClientService.GetContent(UriPath.GetAllPlanetsWithMoonsQueryParameters);
@@ -31,22 +39,43 @@ namespace Test_Taste_Console_Application.Domain.Services
 
             if (results == null) return allPlanetsWithTheirMoons;
 
+            var allMoonsById = _moonService.GetAllMoons()
+                .Where(moon => !string.IsNullOrEmpty(moon.Id))
+                .GroupBy(moon => moon.Id, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+
             foreach (var planet in results.Bodies)
             {
-                if(planet.Moons != null)
+                var moonsOfPlanet = new Collection<Moon>();
+                if (planet.Moons != null)
                 {
-                    var newMoonsCollection = new Collection<MoonDto>();
-                    foreach (var moon in planet.Moons)
+                    foreach (var moonReference in planet.Moons)
                     {
-                        var moonContent = _httpClientService.GetContent(UriPath.GetMoonByIdQueryParameters + moon.URLId);
-                        newMoonsCollection.Add(JsonConvert.DeserializeObject<MoonDto>(moonContent));
+                        var moon = FindMoon(moonReference, allMoonsById);
+                        if (moon != null) moonsOfPlanet.Add(moon);
                     }
-                    planet.Moons = newMoonsCollection;
                 }
-                allPlanetsWithTheirMoons.Add(new Planet(planet));
+
+                allPlanetsWithTheirMoons.Add(new Planet(planet, moonsOfPlanet));
             }
 
+            _cachedPlanets = allPlanetsWithTheirMoons;
             return allPlanetsWithTheirMoons;
+        }
+
+        private Moon FindMoon(MoonDto moonReference, IReadOnlyDictionary<string, Moon> allMoonsById)
+        {
+            if (string.IsNullOrEmpty(moonReference.Rel))
+            {
+                Logger.Instance.Warn($"{LoggerMessage.MoonWithoutLink}{moonReference.Id}");
+                return null;
+            }
+
+            if (allMoonsById.TryGetValue(moonReference.URLId, out var moon)) return moon;
+
+            var moonContent = _httpClientService.GetContent(UriPath.GetMoonByIdQueryParameters + moonReference.URLId);
+            var moonDto = JsonConvert.DeserializeObject<MoonDto>(moonContent);
+            return moonDto == null ? null : new Moon(moonDto);
         }
 
         private static string RemoveDiacritics(string text)

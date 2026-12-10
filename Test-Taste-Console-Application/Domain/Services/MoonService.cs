@@ -14,6 +14,8 @@ namespace Test_Taste_Console_Application.Domain.Services
     {
         private readonly HttpClientService _httpClientService;
 
+        private Collection<Moon> _cachedMoons;
+
         public MoonService(HttpClientService httpClientService)
         {
             _httpClientService = httpClientService;
@@ -21,6 +23,8 @@ namespace Test_Taste_Console_Application.Domain.Services
 
         public IEnumerable<Moon> GetAllMoons()
         {
+            if (_cachedMoons != null) return _cachedMoons;
+
             var content = _httpClientService.GetContent(UriPath.GetAllMoonsWithMassQueryParameters);
 
             var allMoons = new Collection<Moon>();
@@ -33,6 +37,7 @@ namespace Test_Taste_Console_Application.Domain.Services
                 allMoons.Add(new Moon(moonDto));
             }
 
+            _cachedMoons = allMoons;
             return allMoons;
         }
     }

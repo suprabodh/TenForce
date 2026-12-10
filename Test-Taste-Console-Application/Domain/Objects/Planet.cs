@@ -29,6 +29,13 @@ namespace Test_Taste_Console_Application.Domain.Objects
 
         public int TotalMoonsWithKnownTemperature => Moons?.Count(moon => moon.HasKnownTemperature) ?? 0;
 
+        public Planet(PlanetDto planetDto, IEnumerable<Moon> moons)
+        {
+            Id = planetDto.Id;
+            SemiMajorAxis = planetDto.SemiMajorAxis;
+            Moons = new Collection<Moon>(moons?.ToList() ?? new List<Moon>());
+        }
+
         public Planet(PlanetDto planetDto)
         {
             Id = planetDto.Id;
